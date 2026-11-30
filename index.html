@@ -108,7 +108,7 @@ const solid=(x0,x1,z0,z1)=>solids.push([Math.min(x0,x1),Math.max(x0,x1),Math.min
 /* ---------- ground ---------- */
 plane(6000,6000,mat(tex(grass,120,120),{roughness:1}),[GW/2,-.5,GD/2],0,-Math.PI/2);
 plane(420,250,mat(tex(asphalt,8,5),{roughness:.95}),[-WT-210,0,GD/2],0,-Math.PI/2);   // old driveway, west
-plane(40,220,mat(tex(asphalt,1,5)),[27,.1,-WT-110],0,-Math.PI/2);                      // path to side door
+plane(40,220,mat(tex(asphalt,1,5)),[59,.1,-WT-110],0,-Math.PI/2);                      // path to side door
 plane(GW+2*WT+40,GD+2*WT+40,mat(tex(floorTex,1,1),{color:0x8e8e8a}),[GW/2,.05,GD/2],0,-Math.PI/2);
 
 /* ---------- garage walls: block outside, drywall inside, with openings ---------- */
@@ -126,9 +126,9 @@ function wall(axis,fixed,from,to,openings,outSign){
     if(axis==='x')m.position.set((a+b)/2,(y0+y1)/2,c);else m.position.set(c,(y0+y1)/2,(a+b)/2);m.castShadow=m.receiveShadow=true;scene.add(m);
     if(y0===0){if(axis==='x')solid(a,b,fixed,fixed+outSign*WT);else solid(fixed,fixed+outSign*WT,a,b)}});
 }
-const DOOR=[12,42,0,80];                 // north side door, 30" x 80"
+const DOOR=[44,74,0,80];                 // north side door, 30" x 80", hinged on the west jamb, swings in
 const NWIN=[157,194,60,80];              // north slider, 36.75" x 19.75"
-const WWIN=[24,122,0,86];                // west glazing where the old garage door was
+const WWIN=[31,115,62,86];               // west twin awning window, 84" x 24"
 wall('x',0,-WT,GW+WT,[DOOR,NWIN],-1);    // north
 wall('x',GD,-WT,GW+WT,[],1);             // south (property line: no openings)
 wall('z',0,0,GD,[WWIN],-1);              // west
@@ -138,14 +138,13 @@ wall('z',GW,0,GD,[],1);                  // east
 plane(37,20,mGlass,[175.5,70,-WT/2]);
 [[157,194,59,61],[157,194,79,81]].forEach(([a,b,y0,y1])=>box(b-a,y1-y0,WT,mTrim,(a+b)/2,(y0+y1)/2,-WT/2));
 box(1.5,20,2,mTrim,175.5,70,-WT/2);
-const sideDoor=new T.Group();sideDoor.position.set(42,0,0);sideDoor.rotation.y=1.45;scene.add(sideDoor);   // open, swung into garage
-const leaf=new T.Mesh(new T.BoxGeometry(30,80,1.75),new T.MeshStandardMaterial({color:0x5b6b5a,roughness:.6}));leaf.position.set(-15,40,0);leaf.castShadow=true;sideDoor.add(leaf);
-const knob=new T.Mesh(new T.SphereGeometry(1.2,10,8),mSteel);knob.position.set(-27,38,1.5);sideDoor.add(knob);
-// west glazing: two tall units, each with an awning sash on top
-[[24,73],[73,122]].forEach(([a,b])=>{plane(b-a-3,60,mGlass,[-WT/2,32,(a+b)/2],Math.PI/2);plane(b-a-3,22,mGlass,[-WT/2,73,(a+b)/2],Math.PI/2);
-  box(WT,2.5,b-a,mTrim,-WT/2,62.5,(a+b)/2);[a,b].forEach(z=>box(WT,86,2.5,mTrim,-WT/2,43,z));
-  for(let k=1;k<3;k++)box(2,60,1.2,mTrim,-WT/2,32,a+k*(b-a)/3)});
-box(WT,2,98,mTrim,-WT/2,1,73);solid(-WT,0,24,122);box(WT,2,98,mTrim,-WT/2,85,73);
+const sideDoor=new T.Group();sideDoor.position.set(44,0,0);sideDoor.rotation.y=-1.45;scene.add(sideDoor);   // open, swung into garage off the west jamb
+const leaf=new T.Mesh(new T.BoxGeometry(30,80,1.75),new T.MeshStandardMaterial({color:0x5b6b5a,roughness:.6}));leaf.position.set(15,40,0);leaf.castShadow=true;sideDoor.add(leaf);
+const knob=new T.Mesh(new T.SphereGeometry(1.2,10,8),mSteel);knob.position.set(27,38,1.5);sideDoor.add(knob);
+// west twin awning window: two 42" sashes
+[[31,73],[73,115]].forEach(([a,b])=>plane(b-a-3,21,mGlass,[-WT/2,74,(a+b)/2],Math.PI/2));
+[[62,64],[84,86]].forEach(([y0,y1])=>box(WT,y1-y0,84,mTrim,-WT/2,(y0+y1)/2,73));
+[31,73,115].forEach(z=>box(WT,24,2.5,mTrim,-WT/2,74,z));box(WT,2,98,mTrim,-WT/2,85,73);
 
 /* ---------- roof, gables, interior ceiling ---------- */
 const ang=Math.atan(PITCH), mid=GD/2;
@@ -244,9 +243,9 @@ box(2,2,rk.z1-rk.z0,mBlack,rk.x0,88,(rk.z0+rk.z1)/2);box(2,2,rk.z1-rk.z0,mBlack,
  [108-34,108+34].forEach(x=>{const p=new T.Mesh(new T.CylinderGeometry(8.9,8.9,2.5,32),mBlack);p.rotation.z=Math.PI/2;p.position.set(x,54,rk.z0-1.5);p.castShadow=true;scene.add(p)})}
 // flat bench in front of the rack
 box(11,2.5,46,mBlack,108,17,rk.z0-30);box(2,15,2,mSteel,108,8,rk.z0-48);box(2,15,2,mSteel,108,8,rk.z0-12);solid(102,114,rk.z0-54,rk.z0-7);
-// treadmill along the west wall, facing north
-{const tx=22,tz0=20,tz1=92;box(30,6,tz1-tz0,mBlack,tx,3,(tz0+tz1)/2);box(20,.6,tz1-tz0-10,mat(tex(rubber,1,4)),tx,6.3,(tz0+tz1)/2+3);
- [tx-14,tx+14].forEach(x=>box(2,50,2,mBlack,x,30,tz0+2));box(30,8,5,mBlack,tx,54,tz0+3);solid(tx-16,tx+16,tz0,tz1)}
+// treadmill along the west wall, facing south
+{const tx=22,tz0=20,tz1=92;box(30,6,tz1-tz0,mBlack,tx,3,(tz0+tz1)/2);box(20,.6,tz1-tz0-10,mat(tex(rubber,1,4)),tx,6.3,(tz0+tz1)/2-3);
+ [tx-14,tx+14].forEach(x=>box(2,50,2,mBlack,x,30,tz1-2));box(30,8,5,mBlack,tx,54,tz1-3);solid(tx-16,tx+16,tz0,tz1)}
 // three 4' LED shop lights on the flat ceiling
 [[42],[96],[144]].forEach(([x])=>{const f=box(46,1.5,6,new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff4e0,emissiveIntensity:1}),x,flatY-4,mid);f.castShadow=false;
   const l=new T.PointLight(0xfff2e0,.55,260,1.3);l.position.set(x,flatY-8,mid);scene.add(l)});
@@ -259,8 +258,8 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.c
 /* ---------- viewpoints ---------- */
 const sv=(lx,ly,lz)=>{const w=toW(lx,lz);return[w[0],ly,w[1]]};
 const views={
-  outside:{pos:[27,64,-190],look:[27,50,0]},
-  garage:{pos:[62,64,28],look:[200,45,110]},
+  outside:{pos:[59,64,-190],look:[59,50,0]},
+  garage:{pos:[70,64,40],look:[200,45,110]},
   sauna:{pos:sv(dx-2,64,Z1-12),look:sv(0,40,Z0)},
   bench:{pos:sv(10,71,Z0+12),look:sv(X0,38,Z1-10)}};
 let curView='outside';
