@@ -160,10 +160,12 @@ const rMat=mat(tex(shingle,(GW+2*WT+28)/64,slopeLen/64),{roughness:.9});
 [-1,1].forEach(s=>{const r=box(GW+2*WT+28,4,slopeLen,rMat,GW/2,PLATE+(run/2-WT-14)*PITCH+(WT+14)*PITCH/2+2,0);
   const zc=s<0?mid-run/2:mid+run/2;r.position.z=zc;r.position.y=RIDGE-(run/2)*PITCH+2;r.rotation.x=s<0?-ang:ang});
 box(GW+2*WT+28,3,6,mBlack,GW/2,RIDGE+3,mid);
-// interior: sloped drywall to a flat ceiling at the collar ties
-const yW=PLATE+1, flatY=118, zF=(flatY-yW)/PITCH, sl=zF/Math.cos(ang);
-[-1,1].forEach(s=>{const b=box(GW,1,sl,mDry,GW/2,(yW+flatY)/2,s<0?zF/2:GD-zF/2);b.rotation.x=s<0?-ang:ang;b.castShadow=false});
-box(GW,1,GD-2*zF,mDry,GW/2,flatY+.5,mid).castShadow=false;
+// interior: cathedral ceiling, drywall up to the ridge, exposed 2x6 collar ties
+const yW=PLATE+1, apexY=yW+mid*PITCH, sl=mid/Math.cos(ang);
+[-1,1].forEach(s=>{const b=box(GW,1,sl+1,mDry,GW/2,(yW+apexY)/2,s<0?mid/2:GD-mid/2);b.rotation.x=s<0?-ang:ang;b.castShadow=false});
+const flatY=apexY-(apexY-yW)/3;                // collar ties in the upper third
+const tieZ=(apexY-flatY)/PITCH, mWood=new T.MeshStandardMaterial({color:0xd9b98a,roughness:.75});
+for(let x=24;x<GW;x+=24){const t=box(1.5,5.5,2*tieZ+4,mWood,x,flatY,mid);t.castShadow=false}
 
 /* ---------- sauna (built in its own frame, placed in the SE corner) ---------- */
 const sauna=new T.Group();scene.add(sauna);
@@ -246,7 +248,7 @@ box(11,2.5,46,mBlack,108,17,rk.z0-30);box(2,15,2,mSteel,108,8,rk.z0-48);box(2,15
 {const tx=22,tz0=20,tz1=92;box(30,6,tz1-tz0,mBlack,tx,3,(tz0+tz1)/2);box(20,.6,tz1-tz0-10,mat(tex(rubber,1,4)),tx,6.3,(tz0+tz1)/2+3);
  [tx-14,tx+14].forEach(x=>box(2,50,2,mBlack,x,30,tz0+2));box(30,8,5,mBlack,tx,54,tz0+3);solid(tx-16,tx+16,tz0,tz1)}
 // three 4' LED shop lights on the flat ceiling
-[[45],[105],[150]].forEach(([x])=>{const f=box(6,1.5,46,new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff4e0,emissiveIntensity:1}),x,flatY-1,mid);f.castShadow=false;
+[[42],[96],[144]].forEach(([x])=>{const f=box(46,1.5,6,new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff4e0,emissiveIntensity:1}),x,flatY-4,mid);f.castShadow=false;
   const l=new T.PointLight(0xfff2e0,.55,260,1.3);l.position.set(x,flatY-8,mid);scene.add(l)});
 
 /* ---------- daylight ---------- */
