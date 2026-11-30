@@ -220,9 +220,14 @@ const glow=new T.PointLight(0xff8a3a,.45,70,2);glow.position.set(hx+4,30,hz);sau
 // sauna outside: framed walls with drywall on the garage side, loft deck on top
 const sW=4.5, nZ=cz-D/2, wX=cx-L/2;           // north and west cedar faces in world coords
 const dA=cx-(dx+dW/2), dB=cx-(dx-dW/2);       // door gap in world x
-[[wX-sW,dA],[dB,GW]].forEach(([a,b])=>{box(b-a,92,sW,mDry,(a+b)/2,46,nZ-sW/2-.6);solid(a,b,nZ-sW,nZ)});
-box(dB-dA,92-dH,sW,mDry,(dA+dB)/2,(dH+92)/2,nZ-sW/2-.6);
-box(sW,92,GD-nZ+sW,mDry,wX-sW/2-.6,46,(nZ-sW+GD)/2);solid(wX-sW,wX,nZ-sW,GD);
+// outside of the sauna: vertical black-stained boards, 5.5" each (tile = 8 boards = 44")
+const blackBoard=cv(256,256,(g,w,h)=>{const bw=w/8;for(let i=0;i<8;i++){const v=18+Math.floor(rnd(0,10));g.fillStyle=`rgb(${v+2},${v},${v-2})`;g.fillRect(i*bw,0,bw,h);
+  for(let k=0;k<14;k++){g.strokeStyle=`rgba(255,240,220,${rnd(.02,.06)})`;g.lineWidth=rnd(.5,1.5);const x=i*bw+rnd(2,bw-2);g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+rnd(-3,3),h*.3,x+rnd(-3,3),h*.7,x,h);g.stroke()}
+  g.fillStyle='rgba(0,0,0,.85)';g.fillRect(i*bw,0,2,h)}});
+const mBoard=w=>mat(tex(blackBoard,w/44,1),{roughness:.6});
+[[wX-sW,dA],[dB,GW]].forEach(([a,b])=>{box(b-a,92,sW,mBoard(b-a),(a+b)/2,46,nZ-sW/2-.6);solid(a,b,nZ-sW,nZ)});
+box(dB-dA,92-dH,sW,mBoard(dB-dA),(dA+dB)/2,(dH+92)/2,nZ-sW/2-.6);
+box(sW,92,GD-nZ+sW,mBoard(GD-nZ+sW),wX-sW/2-.6,46,(nZ-sW+GD)/2);solid(wX-sW,wX,nZ-sW,GD);
 const deck=box(GW-wX+sW,3,GD-nZ+sW,mat(null,{color:0xc8a878}),(wX-sW+GW)/2,93.5,(nZ-sW+GD)/2);
 // sauna obstacles (benches, heater guard) in world coords
 const solidL=(x0,x1,z0,z1)=>{const a=toW(x0,z0),b=toW(x1,z1);solid(a[0],b[0],a[1],b[1])};
