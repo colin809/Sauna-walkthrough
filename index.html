@@ -244,10 +244,14 @@ box(2,2,rk.z1-rk.z0,mBlack,rk.x0,88,(rk.z0+rk.z1)/2);box(2,2,rk.z1-rk.z0,mBlack,
 // flat bench in front of the rack
 box(11,2.5,46,mBlack,108,17,rk.z0-30);box(2,15,2,mSteel,108,8,rk.z0-48);box(2,15,2,mSteel,108,8,rk.z0-12);solid(102,114,rk.z0-54,rk.z0-7);
 // treadmill along the west wall, facing south
-{const tx=22,tz0=20,tz1=92;box(30,6,tz1-tz0,mBlack,tx,3,(tz0+tz1)/2);box(20,.6,tz1-tz0-10,mat(tex(rubber,1,4)),tx,6.3,(tz0+tz1)/2-3);
+{const tx=15.5,tz0=20,tz1=92;box(30,6,tz1-tz0,mBlack,tx,3,(tz0+tz1)/2);box(20,.6,tz1-tz0-10,mat(tex(rubber,1,4)),tx,6.3,(tz0+tz1)/2-3);
  [tx-14,tx+14].forEach(x=>box(2,50,2,mBlack,x,30,tz1-2));box(30,8,5,mBlack,tx,54,tz1-3);solid(tx-16,tx+16,tz0,tz1)}
+// two pine cube stools, east end of the garage beside the sauna door
+{const pine=cv(128,128,(g,w,h)=>{g.fillStyle='#d8b47c';g.fillRect(0,0,w,h);for(let k=0;k<40;k++){g.strokeStyle=`rgba(120,70,30,${rnd(.08,.25)})`;g.lineWidth=rnd(.5,2);const y=rnd(0,h);g.beginPath();g.moveTo(0,y);g.bezierCurveTo(w*.3,y+rnd(-4,4),w*.7,y+rnd(-4,4),w,y);g.stroke()}});
+ const mPine=mat(pine,{roughness:.7});
+ [[248,26,.15],[230,50,-.1]].forEach(([x,z,r])=>{const c=box(16,16,16,mPine,x,8,z);c.rotation.y=r;solid(x-9,x+9,z-9,z+9)})}
 // three 4' LED shop lights on the flat ceiling
-[[42],[96],[144]].forEach(([x])=>{const f=box(46,1.5,6,new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff4e0,emissiveIntensity:1}),x,flatY-4,mid);f.castShadow=false;
+[[48],[96],[144]].forEach(([x])=>{const f=box(6,1.5,46,new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff4e0,emissiveIntensity:1}),x,flatY-4,mid);f.castShadow=false;
   const l=new T.PointLight(0xfff2e0,.55,260,1.3);l.position.set(x,flatY-8,mid);scene.add(l)});
 
 /* ---------- daylight ---------- */
